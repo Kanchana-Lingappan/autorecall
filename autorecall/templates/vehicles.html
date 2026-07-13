@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Vehicles{% endblock %}
+{% block page_title %}Vehicles{% endblock %}
+
+{% block topbar_action %}
+  <a href="{{ url_for('add_vehicle') }}" class="btn btn-primary">+ Add Vehicle</a>
+{% endblock %}
+
+{% block content %}
+<form class="search-bar" method="get">
+  <input class="form-control" type="text" name="q" value="{{ search }}" placeholder="Search by name, plate, make or model…">
+  <button class="btn btn-ghost" type="submit">Search</button>
+  {% if search %}<a href="{{ url_for('vehicles') }}" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    {% if vehicles %}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Vehicle</th>
+          <th>Plate</th>
+          <th>Pending Reminders</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vehicles %}
+        <tr>
+          <td>
+            <div class="cust-name">{{ v.customer_name }}</div>
+            <div class="cust-phone">{{ v.phone }}{% if v.email %} · {{ v.email }}{% endif %}</div>
+          </td>
+          <td>{{ v.make }} {{ v.model }} <span class="text-muted">({{ v.year }})</span></td>
+          <td><span class="plate-tag">{{ v.plate }}</span></td>
+          <td>
+            {% if v.pending > 0 %}
+              <span class="badge badge-overdue">{{ v.pending }} pending</span>
+            {% else %}
+              <span class="text-muted" style="font-size:12px;">—</span>
+            {% endif %}
+          </td>
+          <td class="flex gap-2">
+            <a href="{{ url_for('vehicle_detail', vid=v.id) }}" class="btn btn-ghost btn-xs">View</a>
+            <a href="{{ url_for('edit_vehicle', vid=v.id) }}" class="btn btn-ghost btn-xs">Edit</a>
+            <form method="post" action="{{ url_for('delete_vehicle', vid=v.id) }}" style="display:inline" onsubmit="return confirm('Delete this vehicle and all its records?')">
+              <button class="btn btn-danger btn-xs" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div style="padding:60px; text-align:center; color:var(--muted);">
+        <div style="font-size:40px;margin-bottom:12px;">🚗</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">No vehicles found</div>
+        <div style="font-size:13px;">{% if search %}Try a different search.{% else %}<a href="{{ url_for('add_vehicle') }}" style="color:var(--accent);">Add your first vehicle</a>{% endif %}</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

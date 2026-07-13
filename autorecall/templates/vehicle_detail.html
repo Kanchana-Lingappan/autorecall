@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}{{ vehicle.customer_name }}{% endblock %}
+{% block page_title %}{{ vehicle.customer_name }}{% endblock %}
+
+{% block topbar_action %}
+  <div class="flex gap-2">
+    <a href="{{ url_for('edit_vehicle', vid=vehicle.id) }}" class="btn btn-ghost">Edit</a>
+    <form method="post" action="{{ url_for('delete_vehicle', vid=vehicle.id) }}" onsubmit="return confirm('Delete this vehicle?')">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('vehicles') }}" class="back-link">← Back to Vehicles</a>
+
+<div class="detail-grid">
+  <!-- Vehicle info -->
+  <div class="card">
+    <div class="card-header">🚗 Vehicle Info</div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-key">Make / Model</span><span class="detail-val">{{ vehicle.make }} {{ vehicle.model }}</span></div>
+      <div class="detail-row"><span class="detail-key">Year</span><span class="detail-val">{{ vehicle.year }}</span></div>
+      <div class="detail-row"><span class="detail-key">Plate</span><span class="detail-val"><span class="plate-tag">{{ vehicle.plate }}</span></span></div>
+      {% if vehicle.notes %}
+      <div class="detail-row"><span class="detail-key">Notes</span><span class="detail-val" style="text-align:right;max-width:200px;">{{ vehicle.notes }}</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Customer info -->
+  <div class="card">
+    <div class="card-header">👤 Customer Info</div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-key">Name</span><span class="detail-val">{{ vehicle.customer_name }}</span></div>
+      <div class="detail-row"><span class="detail-key">Phone</span><span class="detail-val">{{ vehicle.phone or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">{{ vehicle.email or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-key">Added</span><span class="detail-val">{{ vehicle.created_at.strftime('%d %b %Y') if vehicle.created_at else '—' }}</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Reminders -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header flex justify-between items-center">
+    <span>🔔 Reminders</span>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('add-reminder-form').style.display='block'">+ Add Reminder</button>
+  </div>
+
+  <!-- Inline add-reminder form (hidden by default) -->
+  <div id="add-reminder-form" style="display:none; padding:16px 20px; border-bottom:1px solid var(--border); background:var(--surface2);">
+    <form method="post" action="{{ url_for('add_reminder', rid=0) }}" id="new-reminder-form">
+      <div class="form-grid">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Type</label>
+          <select class="form-control" name="type" id="nr-type">
+            <option>WoF</option><option>Rego</option><option>Service</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Due Date</label>
+          <input class="form-control" type="date" name="due_date" id="nr-due" required>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button class="btn btn-primary btn-sm" type="button" onclick="submitReminder({{ vehicle.id }})">Save</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('add-reminder-form').style.display='none'">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {% if reminders %}
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Due Date</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for r in reminders %}
+        <tr id="row-{{ r.id }}">
+          <td><span class="badge badge-{{ r.type.lower() }}">{{ r.type }}</span></td>
+          <td>{{ r.due_date.strftime('%d %b %Y') if r.due_date else '—' }}</td>
+          <td>
+            {% if r.status == 'done' %}
+              <span class="badge badge-ok">Done</span>
+            {% elif r.status == 'sent' %}
+              <span class="badge badge-soon">Sent</span>
+            {% else %}
+              <span class="badge badge-overdue">Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.status != 'done' %}
+            <button class="btn btn-ghost btn-xs" onclick="markDone({{ r.id }})">✓ Mark Done</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div style="padding:30px;text-align:center;color:var(--muted);font-size:13px;">No reminders yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Service History -->
+<div class="card">
+  <div class="card-header flex justify-between items-center">
+    <span>🔧 Service History</span>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('add-service-form').style.display='block'">+ Add Service</button>
+  </div>
+
+  <div id="add-service-form" style="display:none; padding:16px 20px; border-bottom:1px solid var(--border); background:var(--surface2);">
+    <form method="post" action="{{ url_for('add_service', vid=vehicle.id) }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input class="form-control" type="date" name="service_date" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service Type</label>
+          <input class="form-control" type="text" name="service_type" placeholder="e.g. Oil Change, WoF">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Cost ($)</label>
+          <input class="form-control" type="number" name="cost" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mileage (km)</label>
+          <input class="form-control" type="number" name="mileage" placeholder="e.g. 85000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" name="description" placeholder="Details about the service…"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-primary btn-sm" type="submit">Save Record</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('add-service-form').style.display='none'">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {% if history %}
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Type</th><th>Description</th><th>Mileage</th><th>Cost</th></tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td>{{ h.service_date.strftime('%d %b %Y') if h.service_date else '—' }}</td>
+          <td>{{ h.service_type or '—' }}</td>
+          <td style="color:var(--muted);font-size:13px;">{{ h.description or '—' }}</td>
+          <td>{{ '{:,}'.format(h.mileage) + ' km' if h.mileage else '—' }}</td>
+          <td>{{ '$' + '{:.2f}'.format(h.cost) if h.cost else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div style="padding:30px;text-align:center;color:var(--muted);font-size:13px;">No service history yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+async function markDone(rid) {
+  const res = await fetch(`/reminders/${rid}/done`, {method:'POST'});
+  if ((await res.json()).ok) {
+    const row = document.getElementById(`row-${rid}`);
+    row.querySelector('td:nth-child(3)').innerHTML = '<span class="badge badge-ok">Done</span>';
+    row.querySelector('td:nth-child(4)').innerHTML = '';
+  }
+}
+
+async function submitReminder(vehicleId) {
+  const due   = document.getElementById('nr-due').value;
+  const type  = document.getElementById('nr-type').value;
+  if (!due) { alert('Please pick a due date.'); return; }
+  const res = await fetch('/reminders/0/add-reminder', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({vehicle_id: vehicleId, type, due_date: due})
+  });
+  if ((await res.json()).ok) { location.reload(); }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,199 @@
+<%- include('../partials/header') %>
+<%- include('../partials/alerts') %>
+
+<div class="page-header">
+  <h2>✏️ Edit Customer</h2>
+  <a href="/customers" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="form-card">
+  <form action="/customers/<%= customer.id %>/edit" method="POST">
+
+    <!-- ── CUSTOMER DETAILS ── -->
+    <h3 style="margin-bottom:1rem;">👤 Customer Details</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>First Name <span class="required">*</span></label>
+        <input type="text" name="first_name" value="<%= customer.first_name %>" required/>
+      </div>
+      <div class="form-group">
+        <label>Last Name <span class="required">*</span></label>
+        <input type="text" name="last_name" value="<%= customer.last_name %>" required/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone <span class="required">*</span></label>
+        <input type="tel" name="phone" value="<%= customer.phone %>" required/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" value="<%= customer.email || '' %>"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <input type="text" name="address" value="<%= customer.address || '' %>"/>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea name="notes" rows="3"><%= customer.notes || '' %></textarea>
+    </div>
+
+    <hr style="margin:1.5rem 0; border-color:var(--border);"/>
+
+    <!-- ── VEHICLES ── -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3>🚗 Vehicles</h3>
+      <button type="button" class="btn btn-outline" onclick="addVehicle()">+ Add Vehicle</button>
+    </div>
+
+    <div id="vehicles-container">
+      <% if (vehicles && vehicles.length > 0) { %>
+        <% vehicles.forEach(function(v, i){ %>
+        <div class="vehicle-block" id="vehicle-<%= i %>" style="background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <strong style="color:var(--text);">Vehicle <%= i+1 %></strong>
+            <button type="button" class="btn btn-outline" style="color:#ef4444; border-color:#ef4444; padding:0.2rem 0.6rem; font-size:0.8rem;" onclick="removeVehicle(<%= i %>)">✕ Remove</button>
+          </div>
+          <!-- Hidden vehicle ID for update -->
+          <input type="hidden" name="vehicle_ids" value="<%= v.id %>"/>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Rego Plate <span class="required">*</span></label>
+              <input type="text" name="rego_plate" value="<%= v.rego_plate %>" placeholder="ABC123" style="text-transform:uppercase"/>
+            </div>
+            <div class="form-group">
+              <label>Make</label>
+              <input type="text" name="make" value="<%= v.make || '' %>" placeholder="Toyota"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Model</label>
+              <input type="text" name="model" value="<%= v.model || '' %>" placeholder="Corolla"/>
+            </div>
+            <div class="form-group">
+              <label>Year</label>
+              <input type="number" name="year" value="<%= v.year || '' %>" placeholder="2020" min="1900" max="2030"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>WOF Due Date</label>
+              <input type="date" name="wof_due_date" value="<%= v.wof_due_date ? new Date(v.wof_due_date).toISOString().split('T')[0] : '' %>"/>
+            </div>
+            <div class="form-group">
+              <label>Oil Change Date</label>
+              <input type="date" name="oil_change_date" value="<%= v.oil_change_date ? new Date(v.oil_change_date).toISOString().split('T')[0] : '' %>"/>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      <% } else { %>
+        <!-- Empty vehicle block for new vehicle -->
+        <div class="vehicle-block" id="vehicle-0" style="background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <strong style="color:var(--text);">Vehicle 1</strong>
+          </div>
+          <input type="hidden" name="vehicle_ids" value=""/>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Rego Plate</label>
+              <input type="text" name="rego_plate" placeholder="ABC123" style="text-transform:uppercase"/>
+            </div>
+            <div class="form-group">
+              <label>Make</label>
+              <input type="text" name="make" placeholder="Toyota"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Model</label>
+              <input type="text" name="model" placeholder="Corolla"/>
+            </div>
+            <div class="form-group">
+              <label>Year</label>
+              <input type="number" name="year" placeholder="2020" min="1900" max="2030"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>WOF Due Date</label>
+              <input type="date" name="wof_due_date"/>
+            </div>
+            <div class="form-group">
+              <label>Oil Change Date</label>
+              <input type="date" name="oil_change_date"/>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Customer & Vehicles</button>
+      <a href="/customers" class="btn btn-outline">Cancel</a>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  let vehicleCount = <%= vehicles ? vehicles.length : 1 %>;
+
+  function addVehicle() {
+    const container = document.getElementById('vehicles-container');
+    const index     = vehicleCount;
+    const block     = document.createElement('div');
+    block.className = 'vehicle-block';
+    block.id        = `vehicle-${index}`;
+    block.style     = 'background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1rem;';
+    block.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+        <strong style="color:var(--text);">Vehicle ${index + 1}</strong>
+        <button type="button" class="btn btn-outline" style="color:#ef4444; border-color:#ef4444; padding:0.2rem 0.6rem; font-size:0.8rem;" onclick="removeVehicle(${index})">✕ Remove</button>
+      </div>
+      <input type="hidden" name="vehicle_ids" value=""/>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Rego Plate</label>
+          <input type="text" name="rego_plate" placeholder="ABC123" style="text-transform:uppercase"/>
+        </div>
+        <div class="form-group">
+          <label>Make</label>
+          <input type="text" name="make" placeholder="Toyota"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Model</label>
+          <input type="text" name="model" placeholder="Corolla"/>
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <input type="number" name="year" placeholder="2020" min="1900" max="2030"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>WOF Due Date</label>
+          <input type="date" name="wof_due_date"/>
+        </div>
+        <div class="form-group">
+          <label>Oil Change Date</label>
+          <input type="date" name="oil_change_date"/>
+        </div>
+      </div>
+    `;
+    container.appendChild(block);
+    vehicleCount++;
+  }
+
+  function removeVehicle(index) {
+    const block = document.getElementById(`vehicle-${index}`);
+    if (block) block.remove();
+  }
+</script>
+
+<%- include('../partials/footer') %>

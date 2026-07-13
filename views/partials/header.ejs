@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> | <%= typeof shopName !== 'undefined' ? shopName : 'AutoRecall' %></title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+<% if (typeof userName !== 'undefined' && userName) { %>
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h1>Auto<span>Recall</span></h1>
+      <p>Mechanic Shop Management</p>
+    </div>
+
+    <p class="sidebar-section-label">Main</p>
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="<%= title === 'Dashboard' ? 'active' : '' %>">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="/customers" class="<%= title === 'Customers' || title === 'Add Customer' || title === 'Edit Customer' ? 'active' : '' %>">
+        <span class="nav-icon">👥</span> Customers
+      </a>
+      <a href="/sms/promotions" class="<%= title === 'Promotions' ? 'active' : '' %>">
+        <span class="nav-icon">💬</span> Promotions
+      </a>
+    </nav>
+
+    <p class="sidebar-section-label">Account</p>
+    <nav class="sidebar-nav">
+      <a href="/settings" class="<%= title === 'Settings' ? 'active' : '' %>">
+        <span class="nav-icon">⚙️</span> Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar"><%= typeof userName !== 'undefined' ? userName.charAt(0).toUpperCase() : 'U' %></div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name"><%= userName %></div>
+          <div class="sidebar-shop-name"><%= typeof shopName !== 'undefined' ? shopName : '' %></div>
+        </div>
+      </div>
+      <a href="/auth/logout" class="btn-logout">Sign out</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+<% } else { %>
+<body class="login-page">
+<% } %>

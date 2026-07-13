@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<%- include('../partials/alerts') %>
+
+<div class="page-header">
+  <h2>👤 <%= customer.first_name %> <%= customer.last_name %></h2>
+  <div>
+    <a href="/customers/<%= customer.id %>/edit" class="btn btn-warning">Edit</a>
+    <a href="/customers" class="btn btn-outline">← Back</a>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-card">
+    <h3>Contact Details</h3>
+    <table class="detail-table">
+      <tr><th>Phone</th><td><%= customer.phone %></td></tr>
+      <tr><th>Email</th><td><%= customer.email || '—' %></td></tr>
+      <tr><th>Address</th><td><%= customer.address || '—' %></td></tr>
+      <tr><th>Notes</th><td><%= customer.notes || '—' %></td></tr>
+      <tr><th>Added</th><td><%= new Date(customer.created_at).toLocaleDateString('en-NZ') %></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">
+    <h3>🚗 Vehicles</h3>
+    <a href="/vehicles/add?customer_id=<%= customer.id %>" class="btn btn-sm btn-primary">+ Add Vehicle</a>
+  </div>
+  <% if (vehicles.length === 0) { %>
+    <p class="empty-state">No vehicles registered for this customer.</p>
+  <% } else { %>
+  <table class="table">
+    <thead>
+      <tr><th>Rego</th><th>Make/Model</th><th>Year</th><th>WOF Due</th><th>REGO Due</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <% vehicles.forEach(function(v){ %>
+      <tr>
+        <td><strong><%= v.rego_plate %></strong></td>
+        <td><%= v.make %> <%= v.model %></td>
+        <td><%= v.year || '—' %></td>
+        <td class="<%= v.wof_due_date && new Date(v.wof_due_date) < new Date() ? 'text-danger':'' %>">
+          <%= v.wof_due_date ? new Date(v.wof_due_date).toLocaleDateString('en-NZ') : '—' %>
+        </td>
+        <td class="<%= v.rego_due_date && new Date(v.rego_due_date) < new Date() ? 'text-danger':'' %>">
+          <%= v.rego_due_date ? new Date(v.rego_due_date).toLocaleDateString('en-NZ') : '—' %>
+        </td>
+        <td class="actions">
+          <a href="/vehicles/<%= v.id %>/edit" class="btn btn-sm btn-warning">Edit</a>
+          <% if (v.wof_due_date) { %>
+          <form action="/sms/reminder" method="POST" style="display:inline">
+            <input type="hidden" name="vehicle_id" value="<%= v.id %>"/>
+            <input type="hidden" name="reminder_type" value="wof"/>
+            <button class="btn btn-sm">📱 WOF SMS</button>
+          </form>
+          <% } %>
+          <% if (v.rego_due_date) { %>
+          <form action="/sms/reminder" method="POST" style="display:inline">
+            <input type="hidden" name="vehicle_id" value="<%= v.id %>"/>
+            <input type="hidden" name="reminder_type" value="rego"/>
+            <button class="btn btn-sm">📱 REGO SMS</button>
+          </form>
+          <% } %>
+        </td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoRecall – Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0d0d0f;--surface:#161619;--surface2:#1e1e22;--border:#2a2a30;--accent:#f5a623;--accent2:#e8961a;--danger:#e84040;--text:#f0f0f0;--muted:#888; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(ellipse 700px 400px at 50% 20%,rgba(245,166,35,.05) 0%,transparent 70%);}
+    .box{width:100%;max-width:480px;padding:20px;}
+    .logo{text-align:center;margin-bottom:28px;}
+    .logo h1{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:900;}
+    .logo h1 span{color:var(--accent);}
+    .logo p{color:var(--muted);font-size:13px;margin-top:3px;}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;}
+    .card h2{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;margin-bottom:20px;}
+    .form-group{margin-bottom:16px;}
+    .form-label{display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+    .form-control{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:10px 14px;outline:none;transition:border-color .15s;}
+    .form-control:focus{border-color:var(--accent);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .btn-submit{width:100%;background:var(--accent);color:#000;border:none;border-radius:8px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:900;padding:13px;cursor:pointer;transition:background .15s;}
+    .btn-submit:hover{background:var(--accent2);}
+    .error{background:rgba(232,64,64,.1);border:1px solid rgba(232,64,64,.3);color:#ff8080;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:16px;}
+    .back{text-align:center;margin-top:16px;font-size:13px;color:var(--muted);}
+    .back a{color:var(--accent);text-decoration:none;font-weight:700;}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo">
+      <h1>Auto<span>Recall</span></h1>
+      <p>Create your workshop account</p>
+    </div>
+    <div class="card">
+      <h2>Register Workshop</h2>
+      {% if error %}<div class="error">⚠ {{ error }}</div>{% endif %}
+      <form method="post">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Workshop Name *</label>
+            <input class="form-control" type="text" name="workshop_name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Owner Name *</label>
+            <input class="form-control" type="text" name="owner_name" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-control" type="text" name="phone">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <input class="form-control" type="password" name="password" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <input class="form-control" type="text" name="address">
+        </div>
+        <button class="btn-submit" type="submit">Create Account →</button>
+      </form>
+      <p class="back">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+  </div>
+</body>
+</html>

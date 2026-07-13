@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<%- include('../partials/alerts') %>
+
+<div class="page-header">
+  <h2>🚗 Vehicles</h2>
+  <a href="/vehicles/add" class="btn btn-primary">+ Add Vehicle</a>
+</div>
+
+<% if (vehicles.length === 0) { %>
+  <p class="empty-state">No vehicles yet. <a href="/vehicles/add">Add one →</a></p>
+<% } else { %>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Rego Plate</th><th>Make / Model</th><th>Year</th><th>Owner</th>
+      <th>WOF Due</th><th>REGO Due</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% vehicles.forEach(function(v){ %>
+    <%
+      const today = new Date(); today.setHours(0,0,0,0);
+      const warn  = new Date(); warn.setDate(warn.getDate()+15);
+      const wofDate  = v.wof_due_date  ? new Date(v.wof_due_date)  : null;
+      const regoDate = v.rego_due_date ? new Date(v.rego_due_date) : null;
+      const rowClass = (wofDate && wofDate < today) || (regoDate && regoDate < today) ? 'row-danger'
+                     : (wofDate && wofDate <= warn)  || (regoDate && regoDate <= warn)  ? 'row-warning' : '';
+    %>
+    <tr class="<%= rowClass %>">
+      <td><strong><%= v.rego_plate %></strong></td>
+      <td><%= v.make %> <%= v.model %></td>
+      <td><%= v.year || '—' %></td>
+      <td>
+        <a href="/customers/<%= v.customer_id %>"><%= v.first_name %> <%= v.last_name %></a>
+        <br/><small><%= v.phone %></small>
+      </td>
+      <td class="<%= wofDate && wofDate < today ? 'text-danger' : wofDate && wofDate <= warn ? 'text-warning' : '' %>">
+        <%= wofDate ? wofDate.toLocaleDateString('en-NZ') : '—' %>
+        <% if (wofDate && wofDate < today) { %><br/><small class="text-danger">Overdue!</small><% } %>
+      </td>
+      <td class="<%= regoDate && regoDate < today ? 'text-danger' : regoDate && regoDate <= warn ? 'text-warning' : '' %>">
+        <%= regoDate ? regoDate.toLocaleDateString('en-NZ') : '—' %>
+        <% if (regoDate && regoDate < today) { %><br/><small class="text-danger">Overdue!</small><% } %>
+      </td>
+      <td class="actions">
+        <a href="/vehicles/<%= v.id %>/edit" class="btn btn-sm btn-warning">Edit</a>
+        <% if (v.wof_due_date) { %>
+        <form action="/sms/reminder" method="POST" style="display:inline">
+          <input type="hidden" name="vehicle_id" value="<%= v.id %>"/>
+          <input type="hidden" name="reminder_type" value="wof"/>
+          <button class="btn btn-sm" title="Send WOF reminder">📱 WOF</button>
+        </form>
+        <% } %>
+        <% if (v.rego_due_date) { %>
+        <form action="/sms/reminder" method="POST" style="display:inline">
+          <input type="hidden" name="vehicle_id" value="<%= v.id %>"/>
+          <input type="hidden" name="reminder_type" value="rego"/>
+          <button class="btn btn-sm btn-info" title="Send REGO reminder">📱 REGO</button>
+        </form>
+        <% } %>
+        <form action="/vehicles/<%= v.id %>?_method=DELETE" method="POST" style="display:inline"
+              onsubmit="return confirm('Delete this vehicle?')">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+<p class="table-count"><%= vehicles.length %> vehicle(s)</p>
+<% } %>
+
+<%- include('../partials/footer') %>

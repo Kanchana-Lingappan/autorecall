@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_action %}
+  <a href="{{ url_for('add_vehicle') }}" class="btn btn-primary">+ Add Vehicle</a>
+{% endblock %}
+
+{% block content %}
+
+{% if stats.overdue > 0 %}
+<div class="alert alert-danger">
+  ⚠ &nbsp;<strong>{{ stats.overdue }} vehicle{{ 's' if stats.overdue != 1 }} overdue!</strong>&nbsp; Contact these customers as soon as possible.
+</div>
+{% endif %}
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Vehicles</div>
+    <div class="stat-number stat-orange">{{ stats.total }}</div>
+    <div class="stat-sub">registered in system</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Overdue</div>
+    <div class="stat-number stat-red">{{ stats.overdue }}</div>
+    <div class="stat-sub">action needed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Due This Week</div>
+    <div class="stat-number stat-yellow">{{ stats.due_week }}</div>
+    <div class="stat-sub">within 7 days</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Due This Month</div>
+    <div class="stat-number stat-blue">{{ stats.due_month }}</div>
+    <div class="stat-sub">within 30 days</div>
+  </div>
+</div>
+
+<!-- Upcoming table -->
+<div class="card">
+  <div class="card-header">Upcoming WoF &amp; Rego — Next 30 Days</div>
+  <div class="table-wrap">
+    {% if upcoming %}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Vehicle</th>
+          <th>Plate</th>
+          <th>Type</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in upcoming %}
+        <tr>
+          <td>
+            <div class="cust-name">{{ r.customer_name }}</div>
+            <div class="cust-phone">{{ r.phone }}</div>
+          </td>
+          <td>{{ r.make }} {{ r.model }} ({{ r.year }})</td>
+          <td><span class="plate-tag">{{ r.plate }}</span></td>
+          <td>
+            <span class="badge badge-{{ r.type.lower() }}">{{ r.type }}</span>
+          </td>
+          <td>{{ r.due_date.strftime('%d %b %Y') if r.due_date else '—' }}</td>
+          <td>
+            {% set dl = r.days_left if r.days_left is not none else 999 %}
+            {% if dl < 0 %}
+              <span class="badge badge-overdue">Overdue {{ dl|abs }}d</span>
+            {% elif dl == 0 %}
+              <span class="badge badge-due0">Due Today</span>
+            {% elif dl <= 7 %}
+              <span class="badge badge-soon">Due in {{ dl }}d</span>
+            {% else %}
+              <span class="badge badge-ok">Due in {{ dl }}d</span>
+            {% endif %}
+          </td>
+          <td>
+            <button class="btn btn-ghost btn-xs" onclick="sendReminder('{{ r.customer_name }}','{{ r.phone }}')">
+              📱 Remind
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div style="padding:40px; text-align:center; color:var(--muted);">
+        🎉 No upcoming WoF or Rego due in the next 30 days.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function sendReminder(name, phone) {
+  alert(`Reminder sent to ${name} (${phone})\n\nIn production, this would send an SMS or email.`);
+}
+</script>
+{% endblock %}

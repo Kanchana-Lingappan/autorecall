@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoRecall – {% block title %}Dashboard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #0d0d0f;
+      --surface:   #161619;
+      --surface2:  #1e1e22;
+      --border:    #2a2a30;
+      --accent:    #f5a623;
+      --accent2:   #e8961a;
+      --danger:    #e84040;
+      --warn:      #f5a623;
+      --ok:        #3dd68c;
+      --blue:      #4a9eff;
+      --text:      #f0f0f0;
+      --muted:     #888;
+      --radius:    8px;
+      --font:      'Barlow', sans-serif;
+      --mono:      'JetBrains Mono', monospace;
+      --cond:      'Barlow Condensed', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; display: flex; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px; min-height: 100vh; background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--cond);
+      font-size: 22px; font-weight: 900; letter-spacing: -0.5px;
+    }
+    .sidebar-logo span { color: var(--accent); }
+    .sidebar-logo small { display: block; font-family: var(--font); font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+    .nav-section { padding: 20px 12px 8px; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); font-weight: 600; font-size: 14px; color: #aaa; text-decoration: none; transition: all .15s; margin-bottom: 2px; }
+    .nav-item:hover, .nav-item.active { background: rgba(245,166,35,.08); color: var(--accent); }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-footer { margin-top: auto; padding: 16px; border-top: 1px solid var(--border); }
+    .user-block { display: flex; align-items: center; gap: 10px; }
+    .user-avatar { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #000; flex-shrink: 0; }
+    .user-info { flex: 1; min-width: 0; }
+    .user-info .name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-info .plan { font-size: 11px; color: var(--muted); }
+    .sign-out { font-size: 12px; color: var(--muted); text-decoration: none; }
+    .sign-out:hover { color: var(--danger); }
+
+    /* ── Main ── */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { padding: 18px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface); }
+    .topbar h1 { font-family: var(--cond); font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: var(--radius); font-family: var(--font); font-weight: 700; font-size: 13px; border: none; cursor: pointer; text-decoration: none; transition: all .15s; }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-xs { padding: 4px 10px; font-size: 11px; }
+
+    /* ── Cards ── */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+    .card-body { padding: 20px; }
+    .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 14px; letter-spacing: .5px; }
+
+    /* ── Stat cards ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .stat-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .stat-number { font-family: var(--cond); font-size: 48px; font-weight: 900; line-height: 1; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .stat-orange { color: var(--accent); }
+    .stat-red    { color: var(--danger); }
+    .stat-yellow { color: #f5c842; }
+    .stat-blue   { color: var(--blue); }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 700; }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* ── Tags / badges ── */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+    .badge-wof     { background: rgba(74,158,255,.15); color: var(--blue); }
+    .badge-rego    { background: rgba(245,166,35,.15); color: var(--accent); }
+    .badge-service { background: rgba(61,214,140,.15); color: var(--ok); }
+    .badge-other   { background: rgba(255,255,255,.08); color: #ccc; }
+    .badge-overdue { background: rgba(232,64,64,.18); color: var(--danger); }
+    .badge-due0    { background: rgba(232,64,64,.12); color: #ff7070; }
+    .badge-soon    { background: rgba(245,200,66,.12); color: #f5c842; }
+    .badge-ok      { background: rgba(61,214,140,.12); color: var(--ok); }
+
+    .plate-tag { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 8px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+
+    /* ── Alert banner ── */
+    .alert { padding: 14px 18px; border-radius: var(--radius); display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; margin-bottom: 24px; }
+    .alert-danger  { background: rgba(232,64,64,.1); border: 1px solid rgba(232,64,64,.3); color: #ff8080; }
+    .alert-success { background: rgba(61,214,140,.1); border: 1px solid rgba(61,214,140,.3); color: var(--ok); }
+    .alert-warn    { background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.3); color: var(--accent); }
+
+    /* ── Forms ── */
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+    .form-control { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: var(--font); font-size: 14px; padding: 10px 14px; outline: none; transition: border-color .15s; }
+    .form-control:focus { border-color: var(--accent); }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    /* ── Search bar ── */
+    .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+    .search-bar input { flex: 1; }
+
+    /* ── Flash messages ── */
+    .flash-list { list-style: none; margin-bottom: 20px; }
+    .flash-list li { padding: 11px 16px; border-radius: var(--radius); font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .flash-success { background: rgba(61,214,140,.1); border: 1px solid rgba(61,214,140,.3); color: var(--ok); }
+    .flash-error   { background: rgba(232,64,64,.1); border: 1px solid rgba(232,64,64,.3); color: #ff8080; }
+
+    /* ── Customer name + phone in table ── */
+    .cust-name { font-weight: 700; }
+    .cust-phone { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Section title ── */
+    .section-title { font-family: var(--cond); font-size: 20px; font-weight: 900; margin-bottom: 16px; letter-spacing: -.3px; }
+
+    /* ── Misc ── */
+    .text-muted { color: var(--muted); }
+    .text-danger { color: var(--danger); }
+    .text-ok { color: var(--ok); }
+    .text-accent { color: var(--accent); }
+    .mt-4 { margin-top: 16px; }
+    .mb-4 { margin-bottom: 16px; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .justify-between { justify-content: space-between; }
+    .back-link { color: var(--muted); text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 20px; }
+    .back-link:hover { color: var(--text); }
+
+    /* ── Vehicle detail grid ── */
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+    .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; }
+    .detail-val { font-weight: 600; text-align: right; }
+
+    /* ── Filter tabs ── */
+    .filter-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-tab { padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; text-decoration: none; border: 1px solid var(--border); color: var(--muted); transition: all .15s; }
+    .filter-tab:hover, .filter-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(245,166,35,.08); }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      Auto<span>Recall</span>
+      <small>Workshop Management</small>
+    </div>
+
+    <div style="padding: 12px 12px 0;">
+      <p class="nav-section">Main</p>
+      <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <span class="icon">⊞</span> Dashboard
+      </a>
+      <a href="{{ url_for('vehicles') }}" class="nav-item {% if 'vehicle' in request.endpoint %}active{% endif %}">
+        <span class="icon">🚗</span> Vehicles
+      </a>
+      <a href="{{ url_for('reminders') }}" class="nav-item {% if request.endpoint == 'reminders' %}active{% endif %}">
+        <span class="icon">🔔</span> Reminders
+      </a>
+      <p class="nav-section" style="margin-top:12px;">Account</p>
+      <a href="{{ url_for('settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">
+        <span class="icon">⚙</span> Settings
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-block">
+        <div class="user-avatar">{{ session.workshop_name[:2].upper() }}</div>
+        <div class="user-info">
+          <div class="name">{{ session.workshop_name }}</div>
+          <div class="plan">{{ session.plan }} Plan</div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="sign-out">Sign out</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      {% block topbar_action %}{% endblock %}
+    </div>
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul class="flash-list">
+          {% for cat, msg in messages %}
+            <li class="flash-{{ cat }}">{{ msg }}</li>
+          {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</body>
+</html>

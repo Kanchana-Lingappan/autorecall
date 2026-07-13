@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.log
+venv/
+autorecall/
+*.sqlite
+.DS_Store
+Thumbs.db
+dist/
+.nyc_output/
+coverage/

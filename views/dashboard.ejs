@@ -1,0 +1,101 @@
+<%- include('partials/header') %>
+<%- include('partials/alerts') %>
+
+<div class="page-header">
+  <h2>Dashboard</h2>
+  <span class="badge">Welcome, <%= userName %>!</span>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-value"><%= totalCustomers %></div>
+    <div class="stat-label">Total Customers</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🚗</div>
+    <div class="stat-value"><%= stats.total_vehicles || 0 %></div>
+    <div class="stat-label">Total Vehicles</div>
+  </div>
+  <div class="stat-card stat-warning">
+    <div class="stat-icon">⚠️</div>
+    <div class="stat-value"><%= stats.wof_due_30days || 0 %></div>
+    <div class="stat-label">WOF Due (30 days)</div>
+  </div>
+  <div class="stat-card stat-danger">
+    <div class="stat-icon">🚨</div>
+    <div class="stat-value"><%= stats.wof_overdue || 0 %></div>
+    <div class="stat-label">WOF Overdue</div>
+  </div>
+</div>
+
+<!-- Upcoming Due Vehicles -->
+<div class="card mt-4">
+  <div class="card-header">
+    <h3>⏰ Upcoming WOF Due (Next 30 Days)</h3>
+    <a href="/vehicles" class="btn btn-sm">View All</a>
+  </div>
+  <% if (upcomingVehicles.length === 0) { %>
+    <p class="empty-state">No vehicles due in the next 30 days.</p>
+  <% } else { %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Rego Plate</th><th>Make / Model</th><th>Customer</th>
+        <th>WOF Due</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% upcomingVehicles.forEach(function(v){ %>
+      <tr>
+        <td><strong><%= v.rego_plate %></strong></td>
+        <td><%= v.make %> <%= v.model %> <%= v.year || '' %></td>
+        <td><%= v.first_name %> <%= v.last_name %><br/><small><%= v.phone %></small></td>
+        <td class="<%= v.wof_due_date && new Date(v.wof_due_date) < new Date() ? 'text-danger' : '' %>">
+          <%= v.wof_due_date ? new Date(v.wof_due_date).toLocaleDateString('en-NZ') : '—' %>
+        </td>
+        <td>
+          <% if (v.wof_due_date) { %>
+          <form action="/sms/reminder" method="POST" style="display:inline">
+            <input type="hidden" name="vehicle_id" value="<%= v.id %>"/>
+            <input type="hidden" name="reminder_type" value="wof"/>
+            <button class="btn btn-sm btn-warning" title="Send WOF SMS">📱 WOF</button>
+          </form>
+          <% } %>
+        </td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+
+<!-- Recent SMS -->
+<div class="card mt-4">
+  <div class="card-header">
+    <h3>📱 Recent SMS Sent</h3>
+    <a href="/sms/promotions" class="btn btn-sm">Send SMS</a>
+  </div>
+  <% if (recentSms.length === 0) { %>
+    <p class="empty-state">No SMS sent yet.</p>
+  <% } else { %>
+  <table class="table">
+    <thead>
+      <tr><th>Date</th><th>Customer</th><th>Type</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <% recentSms.forEach(function(s){ %>
+      <tr>
+        <td><%= new Date(s.sent_at).toLocaleDateString('en-NZ') %></td>
+        <td><%= s.first_name ? s.first_name + ' ' + s.last_name : s.phone_number %></td>
+        <td><span class="badge badge-<%= s.sms_type %>"><%= s.sms_type.replace('_',' ') %></span></td>
+        <td><span class="status-<%= s.status %>"><%= s.status %></span></td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

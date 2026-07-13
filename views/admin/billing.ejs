@@ -1,0 +1,130 @@
+<%- include('admin-header') %>
+
+<% if (typeof errors !== 'undefined' && errors.length) { errors.forEach(e => { %><div class="alert alert-error">⚠️ <%= e %></div><% }); } %>
+<% if (typeof success !== 'undefined' && success.length) { success.forEach(s => { %><div class="alert alert-success">✅ <%= s %></div><% }); } %>
+
+<style>
+  .billing-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:0.8rem; margin-bottom:1.2rem; }
+  @media(max-width:700px){ .billing-stats { grid-template-columns:repeat(2,1fr); } }
+  .bstat { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem; }
+  .bstat-label { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.4rem; }
+  .bstat-value { font-size:1.8rem; font-weight:800; }
+  .bstat-value.green  { color:#4ade80; }
+  .bstat-value.blue   { color:#60a5fa; }
+  .bstat-value.orange { color:#fb923c; }
+  .bstat-sub { font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem; }
+
+  .plan-defs { display:grid; grid-template-columns:repeat(4,1fr); gap:0.8rem; margin-bottom:1.2rem; }
+  @media(max-width:700px){ .plan-defs { grid-template-columns:repeat(2,1fr); } }
+  .plan-def { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem; }
+  .plan-def-name  { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); }
+  .plan-def-price { font-size:1.5rem; font-weight:800; color:var(--text); margin:0.3rem 0 0.1rem; }
+  .plan-def-period { font-size:0.72rem; color:var(--text-muted); }
+  .plan-def-features { font-size:0.75rem; color:var(--text-muted); margin-top:0.4rem; }
+
+  .billing-table th { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); padding:0.6rem 1rem; }
+  .billing-table td { padding:0.7rem 1rem; vertical-align:middle; font-size:0.82rem; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .billing-table tr:last-child td { border-bottom:none; }
+  .billing-table tr:hover td { background:rgba(124,58,237,0.04); }
+
+  .plan-select { background:var(--bg); border:1px solid var(--border); color:var(--text); padding:0.25rem 0.5rem; border-radius:6px; font-size:0.78rem; }
+  .btn-change-plan { background:rgba(124,58,237,0.12); color:#a78bfa; border:1px solid rgba(124,58,237,0.25); padding:0.25rem 0.7rem; border-radius:7px; font-size:0.73rem; font-weight:600; cursor:pointer; }
+</style>
+
+<div style="margin-bottom:1.2rem;">
+  <h2 style="font-size:1.4rem; font-weight:800; color:var(--text);">💳 Billing &amp; Plans</h2>
+  <p style="font-size:0.78rem; color:var(--text-muted);">Subscriptions across all shops</p>
+</div>
+
+<!-- Billing stats -->
+<div class="billing-stats">
+  <div class="bstat" style="display:none;">
+    <div class="bstat-label">MRR</div>
+    <div class="bstat-value green">$<%= mrr %></div>
+    <div class="bstat-sub">monthly</div>
+  </div>
+  <div class="bstat">
+    <div class="bstat-label">ARR</div>
+    <div class="bstat-value blue">$<%= arr %></div>
+    <div class="bstat-sub">annualised</div>
+  </div>
+  <div class="bstat">
+    <div class="bstat-label">Avg Per Shop</div>
+    <div class="bstat-value">$<%= avg_per_shop %></div>
+    <div class="bstat-sub">per month</div>
+  </div>
+  <div class="bstat">
+    <div class="bstat-label">Trials</div>
+    <div class="bstat-value orange"><%= trials %></div>
+    <div class="bstat-sub">convert to paid</div>
+  </div>
+</div>
+
+<!-- Plan definitions -->
+<div style="font-size:0.8rem; font-weight:600; color:var(--text); margin-bottom:0.6rem;">Plan Definitions</div>
+<div class="plan-defs">
+  <div class="plan-def" style="border-color:rgba(34,197,94,0.3);">
+    <div class="plan-def-name">Starter</div>
+    <div class="plan-def-price">$29<span class="plan-def-period">/mo</span></div>
+    <div class="plan-def-features">50 vehicles · SMS only</div>
+  </div>
+  <div class="plan-def" style="border-color:rgba(124,58,237,0.4);">
+    <div class="plan-def-name">Pro</div>
+    <div class="plan-def-price">$59<span class="plan-def-period">/mo</span></div>
+    <div class="plan-def-features">Unlimited · SMS + Email</div>
+  </div>
+   <div class="plan-def" style="display:none; border-color:rgba(251,191,36,0.3);">
+    <div class="plan-def-name">Enterprise</div>
+    <div class="plan-def-price">$120<span class="plan-def-period">/mo</span></div>
+    <div class="plan-def-features">Multi-location · API access</div>
+  </div>
+  <div class="plan-def" style="display:none;">
+    <div class="plan-def-name">Trial</div>
+    <div class="plan-def-price">$0<span class="plan-def-period">/mo</span></div>
+    <div class="plan-def-features">14 days · 10 vehicles max</div>
+  </div>
+</div>
+
+<!-- Shops by plan -->
+<div style="font-size:0.8rem; font-weight:600; color:var(--text); margin-bottom:0.6rem;">Shops by Plan</div>
+<div class="card" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table class="billing-table" style="width:100%; border-collapse:collapse;">
+      <thead style="background:rgba(0,0,0,0.2);">
+        <tr><th>Shop</th><th>Plan</th><th>MRR</th><th>Next Billing</th><th>Status</th><th>Change Plan</th></tr>
+      </thead>
+      <tbody>
+        <% shops.forEach(function(shop){ %>
+        <tr>
+          <td>
+            <div style="font-weight:600; color:var(--text);"><%= shop.shop_name %></div>
+            <div style="font-size:0.72rem; color:var(--text-muted);"><%= shop.city || shop.email %></div>
+          </td>
+          <td><span class="plan-badge plan-<%= shop.plan %>"><%= shop.plan %></span></td>
+          <td style="font-weight:700; color:#4ade80;">$<%= plan_prices[shop.plan] || 0 %></td>
+          <td style="color:var(--text-muted); font-size:0.78rem;">
+            <% if (shop.billing_date) { %>
+              <%= new Date(shop.billing_date).toLocaleDateString('en-NZ',{day:'2-digit',month:'short',year:'numeric'}) %>
+            <% } else { %>—<% } %>
+          </td>
+          <td><span class="shop-status-<%= shop.shop_status %>"><%= shop.shop_status %></span></td>
+          <td>
+            <form action="/admin/shops/<%= shop.id %>/plan" method="POST" style="display:flex; gap:0.4rem; align-items:center;">
+              <select name="plan" class="plan-select">
+                <option value="trial"      <%= shop.plan==='trial'      ? 'selected':'' %>>Trial ($0)</option>
+                <option value="starter"    <%= shop.plan==='starter'    ? 'selected':'' %>>Starter ($29)</option>
+                <option value="pro"        <%= shop.plan==='pro'        ? 'selected':'' %>>Pro ($59)</option>
+                <option value="enterprise" <%= shop.plan==='enterprise' ? 'selected':'' %>>Enterprise ($120)</option>
+              </select>
+              <button type="submit" class="btn-change-plan">Save</button>
+            </form>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    </div></div></div>
+<%- include('../partials/footer') %>

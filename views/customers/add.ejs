@@ -1,0 +1,166 @@
+<%- include('../partials/header') %>
+<%- include('../partials/alerts') %>
+
+<div class="page-header">
+  <h2>➕ Add Customer</h2>
+  <a href="/customers" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="form-card">
+  <form action="/customers/add" method="POST">
+
+    <!-- ── CUSTOMER DETAILS ── -->
+    <h3 style="margin-bottom:1rem; color:#1e293b;">👤 Customer Details</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="first_name">First Name <span class="required">*</span></label>
+        <input type="text" id="first_name" name="first_name" required placeholder="John"/>
+      </div>
+      <div class="form-group">
+        <label for="last_name">Last Name <span class="required">*</span></label>
+        <input type="text" id="last_name" name="last_name" required placeholder="Smith"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="phone">Phone <span class="required">*</span></label>
+        <input type="tel" id="phone" name="phone" required placeholder="+6421xxxxxxx"/>
+        <small>Include country code e.g. +6421...</small>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="john@example.com"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="address">Address</label>
+      <input type="text" id="address" name="address" placeholder="123 Main St, Auckland"/>
+    </div>
+    <div class="form-group">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="3" placeholder="Any notes about this customer…"></textarea>
+    </div>
+
+    <hr style="margin: 1.5rem 0; border-color:#e2e8f0;"/>
+
+    <!-- ── VEHICLES ── -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3 style="color:#1e293b;">🚗 Vehicles</h3>
+      <button type="button" class="btn btn-outline" onclick="addVehicle()">+ Add Vehicle</button>
+    </div>
+
+    <div id="vehicles-container">
+      <!-- Vehicle 1 (default) -->
+      <div class="vehicle-block" id="vehicle-0" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1rem; margin-bottom:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+          <strong>Vehicle 1</strong>
+          <button type="button" class="btn btn-outline" style="color:#ef4444; border-color:#ef4444; padding:0.2rem 0.6rem; font-size:0.8rem;" onclick="removeVehicle(0)" id="remove-0" style="display:none">✕ Remove</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Rego Plate <span class="required">*</span></label>
+            <input type="text" name="rego_plate[]" placeholder="ABC123" style="text-transform:uppercase"/>
+          </div>
+          <div class="form-group">
+            <label>Make</label>
+            <input type="text" name="make[]" placeholder="Toyota"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Model</label>
+            <input type="text" name="model[]" placeholder="Corolla"/>
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <input type="number" name="year[]" placeholder="2020" min="1900" max="2030"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>WOF Due Date</label>
+            <input type="date" name="wof_due_date[]"/>
+          </div>
+          <div class="form-group">
+            <label>Oil Change Date</label>
+            <input type="date" name="oil_change_date[]"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Customer & Vehicles</button>
+      <a href="/customers" class="btn btn-outline">Cancel</a>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  let vehicleCount = 1;
+
+  function addVehicle() {
+    const container = document.getElementById('vehicles-container');
+    const index     = vehicleCount;
+    const block     = document.createElement('div');
+    block.className = 'vehicle-block';
+    block.id        = `vehicle-${index}`;
+    block.style     = 'background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1rem; margin-bottom:1rem;';
+    block.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+        <strong>Vehicle ${index + 1}</strong>
+        <button type="button" class="btn btn-outline" style="color:#ef4444; border-color:#ef4444; padding:0.2rem 0.6rem; font-size:0.8rem;" onclick="removeVehicle(${index})">✕ Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Rego Plate <span class="required">*</span></label>
+          <input type="text" name="rego_plate[]" placeholder="ABC123" style="text-transform:uppercase"/>
+        </div>
+        <div class="form-group">
+          <label>Make</label>
+          <input type="text" name="make[]" placeholder="Toyota"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Model</label>
+          <input type="text" name="model[]" placeholder="Corolla"/>
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <input type="number" name="year[]" placeholder="2020" min="1900" max="2030"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>WOF Due Date</label>
+          <input type="date" name="wof_due_date[]"/>
+        </div>
+        <div class="form-group">
+          <label>Oil Change Date</label>
+          <input type="date" name="oil_change_date[]"/>
+        </div>
+      </div>
+    `;
+    container.appendChild(block);
+    vehicleCount++;
+
+    // Show remove button on first vehicle if more than 1
+    document.getElementById('remove-0').style.display = 'inline-block';
+  }
+
+  function removeVehicle(index) {
+    const block = document.getElementById(`vehicle-${index}`);
+    if (block) block.remove();
+
+    // Hide remove button on first vehicle if only 1 left
+    const remaining = document.querySelectorAll('.vehicle-block');
+    if (remaining.length === 1) {
+      const firstRemove = document.getElementById('remove-0');
+      if (firstRemove) firstRemove.style.display = 'none';
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

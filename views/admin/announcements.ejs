@@ -1,0 +1,76 @@
+<%- include('admin-header') %>
+
+<% if (typeof errors !== 'undefined' && errors.length) { errors.forEach(e => { %><div class="alert alert-error">⚠️ <%= e %></div><% }); } %>
+<% if (typeof success !== 'undefined' && success.length) { success.forEach(s => { %><div class="alert alert-success">✅ <%= s %></div><% }); } %>
+
+<style>
+  .ann-card { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.7rem; display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+  .ann-title { font-weight:700; color:var(--text); font-size:0.9rem; }
+  .ann-msg   { font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem; }
+  .ann-meta  { font-size:0.7rem; color:var(--text-faint); margin-top:0.4rem; }
+  .btn-remove-ann { background:rgba(239,68,68,0.1); color:#f87171; border:1px solid rgba(239,68,68,0.2); padding:0.25rem 0.7rem; border-radius:7px; font-size:0.73rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .btn-remove-ann:hover { background:rgba(239,68,68,0.22); }
+
+  /* New announcement modal */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center; padding:1rem; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:520px; padding:1.5rem; }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; padding-bottom:0.8rem; border-bottom:1px solid var(--border); }
+</style>
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.2rem;">
+  <div>
+    <h2 style="font-size:1.4rem; font-weight:800; color:var(--text);">📣 Announcements</h2>
+    <p style="font-size:0.78rem; color:var(--text-muted);">Push notices to all shop dashboards</p>
+  </div>
+  <button class="btn btn-primary" onclick="document.getElementById('annModal').classList.add('open')">+ New Announcement</button>
+</div>
+
+<div class="card" style="padding:1rem; margin-bottom:1rem; background:rgba(124,58,237,0.07); border:1px solid rgba(124,58,237,0.2); border-radius:10px; font-size:0.82rem; color:var(--purple-light);">
+  📌 Announcements appear as a banner on every shop's dashboard. Use them for maintenance windows, new features, or policy updates.
+</div>
+
+<% if (!announcements || announcements.length === 0) { %>
+  <div style="padding:3rem; text-align:center; color:var(--text-muted); background:var(--bg-card); border:1px solid var(--border); border-radius:12px;">No announcements yet.</div>
+<% } else { %>
+  <% announcements.forEach(function(a){ %>
+  <div class="ann-card">
+    <div>
+      <div class="ann-title"><%= a.title %></div>
+      <div class="ann-msg"><%= a.message %></div>
+      <div class="ann-meta">Published <%= new Date(a.created_at).toLocaleDateString('en-NZ',{day:'2-digit',month:'short',year:'numeric'}) %> · Visible on all shop dashboards</div>
+    </div>
+    <form action="/admin/announcements/<%= a.id %>/delete" method="POST"
+          onsubmit="return confirm('Remove this announcement?')" style="margin:0; flex-shrink:0;">
+      <button type="submit" class="btn-remove-ann">Remove</button>
+    </form>
+  </div>
+  <% }); %>
+<% } %>
+
+<!-- New Announcement Modal -->
+<div class="modal-overlay" id="annModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-weight:700; font-size:1rem;">📣 New Announcement</span>
+      <button onclick="document.getElementById('annModal').classList.remove('open')" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <form action="/admin/announcements" method="POST">
+      <div class="form-group">
+        <label>Title <span class="required">*</span></label>
+        <input type="text" name="title" placeholder="e.g. Scheduled maintenance — 2 Jul 2 AM NZST" required/>
+      </div>
+      <div class="form-group">
+        <label>Message <span class="required">*</span></label>
+        <textarea name="message" rows="3" placeholder="e.g. AutoRecall will be offline briefly for a system upgrade." required style="width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:0.6rem 0.8rem; font-size:0.85rem; resize:vertical;"></textarea>
+      </div>
+      <div style="display:flex; gap:0.8rem; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Publish</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('annModal').classList.remove('open')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+    </div></div></div>
+<%- include('../partials/footer') %>

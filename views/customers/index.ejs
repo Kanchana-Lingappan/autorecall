@@ -1,0 +1,278 @@
+<%- include('../partials/header') %>
+
+<% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+  <% errors.forEach(e => { %><div class="alert alert-error">⚠️ <%= e %></div><% }); %>
+<% } %>
+<% if (typeof success !== 'undefined' && success.length > 0) { %>
+  <% success.forEach(s => { %><div class="alert alert-success">✅ <%= s %></div><% }); %>
+<% } %>
+
+<style>
+  /* Status badges */
+  .wof-cell { display:flex; flex-direction:column; gap:0.25rem; }
+  .wof-date { font-size:0.78rem; color:var(--text-muted); }
+  .status-overdue {
+    display:inline-flex; align-items:center; gap:0.3rem;
+    background:rgba(239,68,68,0.12); color:#f87171;
+    border:1px solid rgba(239,68,68,0.25);
+    padding:0.18rem 0.55rem; border-radius:6px;
+    font-size:0.73rem; font-weight:700;
+  }
+  .status-soon {
+    display:inline-flex; align-items:center; gap:0.3rem;
+    background:rgba(245,158,11,0.12); color:#fbbf24;
+    border:1px solid rgba(245,158,11,0.25);
+    padding:0.18rem 0.55rem; border-radius:6px;
+    font-size:0.73rem; font-weight:700;
+  }
+  .status-ok {
+    display:inline-flex; align-items:center; gap:0.3rem;
+    background:rgba(16,185,129,0.12); color:#34d399;
+    border:1px solid rgba(16,185,129,0.25);
+    padding:0.18rem 0.55rem; border-radius:6px;
+    font-size:0.73rem; font-weight:700;
+  }
+  .plate-badge { background:rgba(148,163,184,0.1); color:#94a3b8; border:1px solid rgba(148,163,184,0.2); padding:0.2rem 0.6rem; border-radius:6px; font-size:0.78rem; font-weight:600; letter-spacing:0.05em; display:inline-block; }
+
+  /* Action buttons */
+  .btn-icon {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:32px; height:32px; border-radius:8px; border:none;
+    cursor:pointer; transition:background 0.15s, transform 0.1s;
+    font-size:0.9rem; text-decoration:none;
+  }
+  .btn-icon:hover { transform:scale(1.08); }
+  .btn-edit  { background:rgba(124,58,237,0.15); color:#a78bfa; border:1px solid rgba(124,58,237,0.25); }
+  .btn-edit:hover  { background:rgba(124,58,237,0.3); }
+  .btn-sms   { background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.25); }
+  .btn-sms:hover   { background:rgba(16,185,129,0.25); }
+  .btn-del   { background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.25); }
+  .btn-del:hover   { background:rgba(239,68,68,0.25); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+    position: relative;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--bg-hover); color: var(--text); }
+  .modal-section { font-size: 0.78rem; font-weight: 600; color: var(--purple-light); text-transform: uppercase; letter-spacing: 0.06em; margin: 1rem 0 0.6rem; }
+</style>
+
+<div class="page-header">
+  <div>
+    <h2>👥 Customers</h2>
+    <p><%= rows.length %> record(s) found</p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal()">+ Add New</button>
+</div>
+
+<!-- Search -->
+<form action="/customers" method="GET" class="search-bar" style="margin-bottom:1.2rem;">
+  <input type="text" name="q" value="<%= search %>" placeholder="🔍  Search by name, phone, plate or vehicle…"/>
+  <button type="submit" class="btn btn-outline">Search</button>
+  <% if (search) { %><a href="/customers" class="btn btn-outline">Clear</a><% } %>
+</form>
+
+<!-- Table -->
+<div class="card" style="padding:0; overflow:hidden;">
+  <% if (rows.length === 0) { %>
+    <div class="empty-state" style="padding:3rem;">
+      <div class="empty-icon">👥</div>
+      <p><%= search ? 'No results match your search.' : 'No customers yet. Add your first one!' %></p>
+    </div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Vehicle</th>
+          <th>Plate</th>
+          <th>WOF Due</th>
+          <th>Oil Change</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%
+          const today = new Date();
+          today.setHours(0,0,0,0);
+
+          function statusBadge(dateStr) {
+            if (!dateStr) return '<span style="color:var(--text-faint)">&#8212;</span>';
+            var d = new Date(dateStr);
+            var diff = Math.round((d - today) / (1000*60*60*24));
+            var label = d.toLocaleDateString('en-NZ', { day:'2-digit', month:'short', year:'2-digit' });
+            if (diff < 0)   return '<div class="wof-cell"><span class="wof-date">' + label + '</span><span class="status-overdue">⚠ ' + Math.abs(diff) + 'd overdue</span></div>';
+            if (diff === 0) return '<div class="wof-cell"><span class="wof-date">' + label + '</span><span class="status-soon">⚡ Due today</span></div>';
+            if (diff <= 30) return '<div class="wof-cell"><span class="wof-date">' + label + '</span><span class="status-soon">⏱ ' + diff + 'd left</span></div>';
+            return '<div class="wof-cell"><span class="wof-date">' + label + '</span><span class="status-ok">✓ ' + diff + 'd</span></div>';
+          }
+        %>
+        <% rows.forEach(function(r) { %>
+        <tr>
+          <td>
+            <div style="font-weight:600; color:var(--text);"><%= r.first_name %> <%= r.last_name %></div>
+<div style="font-size:0.75rem; color:var(--text-muted);"><%= r.notes || '' %></div>          </td>
+          <td>
+            <div style="font-size:0.85rem;"><%= r.phone %></div>
+            <div style="font-size:0.75rem; color:var(--text-muted);"><%= r.email || '' %></div>
+          </td>
+          <td>
+            <% if (r.make || r.model) { %>
+              <div style="font-size:0.85rem;"><%= r.make || '' %> <%= r.model || '' %> <span style="color:var(--text-muted);">(<%= r.year || '—' %>)</span></div>
+            <% } else { %>
+              <span style="color:var(--text-faint); font-size:0.82rem;">No vehicle</span>
+            <% } %>
+          </td>
+          <td>
+            <% if (r.rego_plate) { %>
+              <span class="plate-badge"><%= r.rego_plate %></span>
+            <% } else { %>
+              <span style="color:var(--text-faint);">—</span>
+            <% } %>
+          </td>
+          <td><%- statusBadge(r.wof_due_date) %></td>
+          <td><%- statusBadge(r.oil_change_date) %></td>
+          <td>
+            <div style="display:flex; gap:0.35rem; align-items:center;">
+              <a href="/customers/<%= r.customer_id %>/edit" class="btn-icon btn-edit" title="Edit customer">✏️</a>
+              <a href="/sms?customer_id=<%= r.customer_id %>" class="btn-icon btn-sms" title="Send WOF reminder">💬</a>
+              <form action="/customers/<%= r.customer_id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this customer and all their vehicles?')" style="margin:0;">
+                <button type="submit" class="btn-icon btn-del" title="Delete customer">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">➕ Add New Customer</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <form action="/customers/add" method="POST">
+      <p class="modal-section">Customer Details</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name <span class="required">*</span></label>
+          <input type="text" name="first_name" placeholder="e.g. Sarah" required/>
+        </div>
+        <div class="form-group">
+          <label>Last Name <span class="required">*</span></label>
+          <input type="text" name="last_name" placeholder="e.g. Johnson" required/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Phone <span class="required">*</span></label>
+          <input type="tel" name="phone" placeholder="e.g. +64 21 123 4567" required/>
+        </div>
+        <div class="form-group">
+          <label>Email (optional)</label>
+          <input type="email" name="email" placeholder="e.g. sarah@email.com"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <input type="text" name="notes" placeholder="e.g. Regular customer, prefers mornings"/>
+      </div>
+
+      <p class="modal-section">Vehicle Details</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Make & Model <span class="required">*</span></label>
+          <input type="text" name="make[]" placeholder="e.g. Toyota Corolla" required/>
+        </div>
+        <div class="form-group">
+          <label>Plate Number <span class="required">*</span></label>
+          <input type="text" name="rego_plate[]" placeholder="e.g. ABC123" style="text-transform:uppercase" required/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Model</label>
+          <input type="text" name="model[]" placeholder="e.g. Corolla" style="display:none"/>
+          <input type="number" name="year[]" placeholder="e.g. 2020" min="1900" max="2030"/>
+        </div>
+        <div class="form-group" style="display:none;">
+          <input type="text" name="model[]" value=""/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>WOF Expiry Date</label>
+          <input type="date" name="wof_due_date[]"/>
+        </div>
+        <div class="form-group">
+          <label>Oil Change Date</label>
+          <input type="date" name="oil_change_date[]"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Address (optional)</label>
+        <input type="text" name="address" placeholder="e.g. 12 Main St, Auckland"/>
+      </div>
+
+      <div style="display:flex; gap:0.8rem; margin-top:1.2rem; padding-top:1rem; border-top:1px solid var(--border);">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Save Customer</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openModal()  { document.getElementById('addModal').classList.add('open'); }
+  function closeModal() { document.getElementById('addModal').classList.remove('open'); }
+  function closeModalOutside(e) { if (e.target.id === 'addModal') closeModal(); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+<%- include('../partials/footer') %>

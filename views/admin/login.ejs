@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login | AutoRecall</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    body { background: #07070f; }
+    .admin-login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .admin-login-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 0 40px rgba(124,58,237,0.15);
+    }
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.4);
+      color: #a78bfa;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .admin-login-brand {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .admin-login-brand span { color: var(--purple-light); }
+    .admin-login-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+<div class="admin-login-wrap">
+  <div class="admin-login-box">
+
+    <div class="admin-badge">🛡️ Admin Access</div>
+    <div class="admin-login-brand">Auto<span>Recall</span></div>
+    <div class="admin-login-sub">Control Panel — Authorised Personnel Only</div>
+
+    <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+      <% errors.forEach(e => { %><div class="alert alert-error" style="margin-bottom:1rem;">⚠️ <%= e %></div><% }); %>
+    <% } %>
+
+    <form action="/admin/login" method="POST">
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" name="email" placeholder="your@email.com" required autofocus/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required/>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">Login to Admin Panel</button>
+    </form>
+
+  </div>
+</div>
+</body>
+</html>

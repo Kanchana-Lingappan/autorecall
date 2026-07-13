@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+<%- include('../partials/alerts') %>
+
+<div class="page-header">
+  <h2>✏️ Edit Vehicle — <%= vehicle.rego_plate %></h2>
+  <a href="/vehicles" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="form-card">
+  <form action="/vehicles/<%= vehicle.id %>?_method=PUT" method="POST">
+    <div class="form-group">
+      <label for="customer_id">Customer <span class="required">*</span></label>
+      <select id="customer_id" name="customer_id" required>
+        <option value="">— Select Customer —</option>
+        <% customers.forEach(function(c){ %>
+          <option value="<%= c.id %>" <%= vehicle.customer_id == c.id ? 'selected' : '' %>>
+            <%= c.first_name %> <%= c.last_name %> — <%= c.phone %>
+          </option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="rego_plate">Rego Plate <span class="required">*</span></label>
+        <input type="text" id="rego_plate" name="rego_plate" value="<%= vehicle.rego_plate %>"
+               required style="text-transform:uppercase"/>
+      </div>
+      <div class="form-group">
+        <label for="color">Color</label>
+        <input type="text" id="color" name="color" value="<%= vehicle.color || '' %>"/>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="make">Make <span class="required">*</span></label>
+        <input type="text" id="make" name="make" value="<%= vehicle.make %>" required/>
+      </div>
+      <div class="form-group">
+        <label for="model">Model <span class="required">*</span></label>
+        <input type="text" id="model" name="model" value="<%= vehicle.model %>" required/>
+      </div>
+      <div class="form-group">
+        <label for="year">Year</label>
+        <input type="number" id="year" name="year" value="<%= vehicle.year || '' %>"
+               min="1950" max="2030"/>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="wof_due_date">WOF Due Date</label>
+        <input type="date" id="wof_due_date" name="wof_due_date"
+               value="<%= vehicle.wof_due_date ? new Date(vehicle.wof_due_date).toISOString().split('T')[0] : '' %>"/>
+      </div>
+      <div class="form-group">
+        <label for="rego_due_date">REGO Due Date</label>
+        <input type="date" id="rego_due_date" name="rego_due_date"
+               value="<%= vehicle.rego_due_date ? new Date(vehicle.rego_due_date).toISOString().split('T')[0] : '' %>"/>
+      </div>
+      <div class="form-group">
+        <label for="last_service">Last Service Date</label>
+        <input type="date" id="last_service" name="last_service"
+               value="<%= vehicle.last_service ? new Date(vehicle.last_service).toISOString().split('T')[0] : '' %>"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="3"><%= vehicle.notes || '' %></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Vehicle</button>
+      <a href="/vehicles" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

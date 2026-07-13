@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Reminders{% endblock %}
+{% block page_title %}Reminders{% endblock %}
+
+{% block content %}
+<div class="filter-tabs">
+  <a href="{{ url_for('reminders') }}" class="filter-tab {% if filter_type=='all' %}active{% endif %}">All</a>
+  <a href="{{ url_for('reminders', type='WoF') }}" class="filter-tab {% if filter_type=='WoF' %}active{% endif %}">WoF</a>
+  <a href="{{ url_for('reminders', type='Rego') }}" class="filter-tab {% if filter_type=='Rego' %}active{% endif %}">Rego</a>
+  <a href="{{ url_for('reminders', type='Service') }}" class="filter-tab {% if filter_type=='Service' %}active{% endif %}">Service</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    {% if reminders %}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Vehicle</th>
+          <th>Plate</th>
+          <th>Type</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reminders %}
+        <tr id="rrow-{{ r.id }}">
+          <td>
+            <div class="cust-name">{{ r.customer_name }}</div>
+            <div class="cust-phone">{{ r.phone }}</div>
+          </td>
+          <td>{{ r.make }} {{ r.model }} ({{ r.year }})</td>
+          <td><span class="plate-tag">{{ r.plate }}</span></td>
+          <td><span class="badge badge-{{ r.type.lower() }}">{{ r.type }}</span></td>
+          <td>{{ r.due_date.strftime('%d %b %Y') if r.due_date else '—' }}</td>
+          <td>
+            {% set dl = r.days_left.days if r.days_left is not none else 9999 %}
+            {% if dl < 0 %}
+              <span class="badge badge-overdue">Overdue {{ dl|abs }}d</span>
+            {% elif dl == 0 %}
+              <span class="badge badge-due0">Due Today</span>
+            {% elif dl <= 7 %}
+              <span class="badge badge-soon">Due in {{ dl }}d</span>
+            {% else %}
+              <span class="badge badge-ok">Due in {{ dl }}d</span>
+            {% endif %}
+          </td>
+          <td class="flex gap-2">
+            <button class="btn btn-ghost btn-xs" onclick="sendReminder('{{ r.customer_name }}','{{ r.phone }}')">📱 Remind</button>
+            <button class="btn btn-ghost btn-xs" onclick="markDone({{ r.id }})">✓ Done</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div style="padding:60px;text-align:center;color:var(--muted);">
+        <div style="font-size:36px;margin-bottom:10px;">🔔</div>
+        <div style="font-size:15px;font-weight:700;">No pending reminders</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function sendReminder(name, phone) {
+  alert(`Reminder would be sent to ${name} (${phone}).`);
+}
+async function markDone(rid) {
+  const res = await fetch(`/reminders/${rid}/done`, {method:'POST'});
+  if ((await res.json()).ok) {
+    document.getElementById(`rrow-${rid}`).style.opacity = '0.4';
+    setTimeout(() => document.getElementById(`rrow-${rid}`).remove(), 600);
+  }
+}
+</script>
+{% endblock %}
